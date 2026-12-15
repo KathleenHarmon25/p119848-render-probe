@@ -1,0 +1,8 @@
+<!doctype html><html><body>
+<div id="pdf-dial-container"><div id="page1">PENDING-PAGE</div></div>
+<script>
+setTimeout(function(){
+  document.getElementById('page1').textContent='UPDATED-AFTER-2500';
+  document.getElementById('pdf-dial-container').setAttribute('data-pdf-ready','true');
+}, 2500);
+</script></body></html>
