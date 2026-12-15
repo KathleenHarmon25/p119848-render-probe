@@ -1,0 +1,14 @@
+<!doctype html><html><body>
+<div id="pdf-dial-container">PENDING</div>
+<script>
+Promise.resolve().then(function(){
+  var c=document.getElementById('pdf-dial-container');
+  c.innerHTML='';
+  var d=document.createElement('div');
+  d.style.whiteSpace='pre-wrap';
+  d.style.fontSize='8px';
+  d.textContent='ASYNC-MICROTASK-MARKER-119848';
+  c.appendChild(d);
+  c.setAttribute('data-pdf-ready','true');
+});
+</script></body></html>
