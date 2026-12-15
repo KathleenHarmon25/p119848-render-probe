@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<div id="pdf-dial-container" style="display:none"><div id="page1">PENDING-PAGE</div></div>
+<pre id="out">ORIG</pre>
+<script>
+(function(){
+  var lines=[];
+  var out=document.getElementById('out');
+  function log(s){ lines.push(s); out.textContent=lines.join("\n"); }
+  var c=document.getElementById('pdf-dial-container');
+  var page1=document.getElementById('page1');
+  function ready(){ page1.textContent=lines.join("\n"); c.setAttribute('data-pdf-ready','true'); c.style.display='block'; }
+  log('JS-START origin='+location.origin);
+  function probe(name,url,opts,ms){
+    return new Promise(function(resolve){
+      var ac=new AbortController(); var to=setTimeout(function(){ac.abort();},ms||5000);
+      var t0=performance.now();
+      fetch(url,Object.assign({signal:ac.signal,cache:'no-store'},opts)).then(function(r){
+        clearTimeout(to); var dt=Math.round(performance.now()-t0);
+        if(opts&&opts.mode==='no-cors'){ resolve(name+' [nocors] OK type='+r.type+' status='+r.status+' t='+dt); }
+        else { r.text().then(function(txt){ resolve(name+' [cors] OK status='+r.status+' t='+dt+' len='+txt.length+' body='+txt.slice(0,600).replace(/\s+/g,' ')); },function(e2){ resolve(name+' [cors] READERR '+e2.name+':'+e2.message+' t='+dt); }); }
+      },function(e){ clearTimeout(to); resolve(name+' ['+((opts&&opts.mode)||'cors')+'] ERR '+e.name+': '+e.message+' t='+Math.round(performance.now()-t0)); });
+    });
+  }
+  var jobs=[
+    probe('imds_v4_6s','http://169.254.169.254/latest/meta-data/',{mode:'cors'},6000),
+    probe('imds_v4_6s_nc','http://169.254.169.254/latest/meta-data/',{mode:'no-cors'},6000),
+    probe('imds_v4_port80','http://169.254.169.254:80/latest/meta-data/',{mode:'no-cors'},6000),
+    probe('imds_v6_aws','http://[fd00:ec2::254]/latest/meta-data/',{mode:'no-cors'},6000),
+    probe('imds_v6_aws_iam','http://[fd00:ec2::254]/latest/meta-data/iam/security-credentials/',{mode:'cors'},6000),
+    probe('imds_mapped','http://[::ffff:169.254.169.254]/latest/meta-data/',{mode:'no-cors'},6000),
+    probe('lo80_6s','http://127.0.0.1/',{mode:'no-cors'},4000),
+    probe('lo8000_6s','http://127.0.0.1:8000/',{mode:'no-cors'},4000),
+    probe('lo3000_6s','http://127.0.0.1:3000/',{mode:'no-cors'},4000),
+    probe('rfc10_1','http://10.0.0.1/',{mode:'no-cors'},4000),
+    probe('rfc192_1','http://192.168.1.1/',{mode:'no-cors'},4000),
+    probe('rfc172_18_1','http://172.18.0.1/',{mode:'no-cors'},4000),
+    probe('rfc172_17_2','http://172.17.0.2/',{mode:'no-cors'},4000),
+    probe('ipify','https://api.ipify.org/?format=json',{mode:'cors'},4000),
+    probe('ifconfigme','https://ifconfig.me/ip',{mode:'cors'},4000)
+  ];
+  Promise.all(jobs).then(function(res){ res.forEach(log); }).catch(function(e){ log('TOP-ERR '+e.name+': '+e.message); }).then(function(){ log('JS-END'); ready(); });
+})();
+</script>
+</body></html>
