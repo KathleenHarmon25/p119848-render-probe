@@ -1,0 +1,10 @@
+<!doctype html><html><body>
+<div id="pdf-dial-container" style="display:none"><div id="page1">PENDING-PAGE</div></div>
+<script>
+setTimeout(function(){
+  document.getElementById('page1').textContent='REVEALED-AFTER-2000';
+  var c=document.getElementById('pdf-dial-container');
+  c.setAttribute('data-pdf-ready','true');
+  c.style.display='block';
+}, 2000);
+</script></body></html>
